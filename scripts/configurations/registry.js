@@ -13,7 +13,7 @@ import armorCalculations from "./armor-calculations.js";
 import armorIds from "./armor-ids.js";
 import consumableTypes from "./consumable-types.js";
 import creatureTypes from "./creature-types.js";
-import currency, { register as registerCurrency } from "./currency.js";
+import currency, { register as registerCurrency, updateDefaultCurrency } from "./currency.js";
 import damageTypes from "./damage-types.js";
 import featureTypes from "./feature-types.js";
 import itemActionTypes, { register as registerItemActionTypes } from "./item-action-types.js";
@@ -79,7 +79,13 @@ export const configs = {
   armorIds: bind(armorIds),
   consumableTypes: bind(consumableTypes),
   creatureTypes: bind(creatureTypes),
-  currency: bind(currency, { register: registerCurrency }),
+  currency: bind(currency, {
+    register: registerCurrency,
+    setConfig: data => {
+      engineSetConfig(currency, data);
+      updateDefaultCurrency();
+    }
+  }),
   damageTypes: bind(damageTypes),
   featureTypes: bind(featureTypes),
   itemActionTypes: bind(itemActionTypes, { register: registerItemActionTypes }),

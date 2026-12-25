@@ -141,6 +141,26 @@ function registerHooks() {
 }
 
 /* -------------------------------------------- */
+/*  DEFAULT CURRENCY                            */
+/* -------------------------------------------- */
+
+/**
+ * Point `CONFIG.DND5E.defaultCurrency` at an available currency when its own has been hidden or removed.
+ * Prefers the currency closest in value to the base unit (a conversion of 1, gold by default).
+ */
+export function updateDefaultCurrency() {
+  const { currencies, defaultCurrency } = CONFIG.DND5E;
+  const keys = Object.keys(currencies ?? {});
+  if ( !keys.length || keys.includes(defaultCurrency) ) return;
+
+  const distance = key => {
+    const conversion = Number(currencies[key].conversion);
+    return conversion > 0 ? Math.abs(Math.log(conversion)) : Number.MAX_VALUE;
+  };
+  CONFIG.DND5E.defaultCurrency = keys.reduce((a, b) => distance(b) < distance(a) ? b : a);
+}
+
+/* -------------------------------------------- */
 /*  DEFINITION                                  */
 /* -------------------------------------------- */
 
