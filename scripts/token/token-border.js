@@ -100,7 +100,20 @@ function registerSettings() {
 function registerPatches() {
   if ( !getSetting(SETTING.BORDER_ENABLE.KEY) ) return;
   libWrapper.register(MODULE.ID, "foundry.canvas.placeables.Token.prototype._refreshBorder", tokenRefreshBorderPatch, "WRAPPER");
+  Hooks.on("preCreateToken", onPreCreateTokenForBorderShape);
   Hooks.on("updateToken", onUpdateTokenForBorderScale);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Give new tokens on gridless scenes an ellipse shape when the border shape is a circle.
+ * @param {TokenDocument} token
+ */
+function onPreCreateTokenForBorderShape(token) {
+  if ( getSetting(SETTING.BORDER_SHAPE.KEY) !== "circle" ) return;
+  if ( !token.parent?.grid.isGridless ) return;
+  token.updateSource({ shape: CONST.TOKEN_SHAPES.ELLIPSE_1 });
 }
 
 /* -------------------------------------------- */
