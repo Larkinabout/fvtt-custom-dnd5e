@@ -1,5 +1,6 @@
 import { CONSTANTS } from "../constants.js";
 import { addHelpButton, executeMacro } from "../utils.js";
+import { getTargetedTokensFromMessage } from "./activities.js";
 
 const constants = CONSTANTS.ACTIVITIES;
 
@@ -177,7 +178,8 @@ export class MacroActivity extends dnd5e.documents.activity.ActivityMixin(BaseMa
   async executeActivityMacro({ config, results, message } = {}) {
     const actor = this.item?.parent;
     const chatMessage = message ?? results?.message;
-    const targets = chatMessage?.getFlag?.("dnd5e", "targets") ?? Array.from(game.user?.targets ?? []);
+    let targets = await getTargetedTokensFromMessage(chatMessage);
+    if ( !targets.length ) targets = Array.from(game.user?.targets ?? []);
     executeMacro(this.macro.uuid, { actor, item: this.item, activity: this, targets, config, message: chatMessage });
   }
 

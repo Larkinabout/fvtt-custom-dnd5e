@@ -29,15 +29,10 @@ function _clearUserTargets() {
  * @returns {Promise<Token[]>} List of targeted tokens
  */
 export async function getTargetedTokensFromMessage(message) {
-  const targetData = message?.getFlag?.("dnd5e", "targets");
-  if ( !targetData?.length ) return [];
-  const tokens = [];
-  for ( const entry of targetData ) {
-    const actor = await fromUuid(entry.uuid);
-    const tokenDoc = actor?.token ?? actor?.getActiveTokens?.()[0]?.document;
-    if ( tokenDoc?.object ) tokens.push(tokenDoc.object);
-  }
-  return tokens;
+  const { TargetsField } = dnd5e.dataModels.chatMessage.fields;
+  return (message?.system?.targets ?? [])
+    .map(target => TargetsField.resolve(target).token)
+    .filter(token => token);
 }
 
 /* -------------------------------------------- */
@@ -241,7 +236,7 @@ export function register() {
       const options = { activity, ...targeting, usageConfig, dialogConfig, messageConfig };
       TargetingMode.activate(options).then(completed => {
         if ( !completed ) return;
-        if ( messageConfig?.data?.flags?.dnd5e ) delete messageConfig.data.flags.dnd5e.targets;
+        delete messageConfig?.data?.system?.targets;
         activity.use({ ...usageConfig, _bypassTargeting: true }, dialogConfig, messageConfig);
       });
       return false;

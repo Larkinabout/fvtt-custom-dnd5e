@@ -7,7 +7,7 @@
   "socket": true,
   "compatibility": {
     "minimum": 14.367,
-    "verified": 14.368,
+    "verified": 14.371,
     "maximum": 14.999
   },
   "authors": [
@@ -109,7 +109,7 @@
         "id": "dnd5e",
         "compatibility":{
           "minimum": "6.0.0",
-          "verified": "6.0.5",
+          "verified": "6.1.2",
           "maximum": "6.99"
         }
       }

@@ -106,20 +106,23 @@ async function rollMobDamage(mobTokens, activity, usageConfig, dialogConfig, mes
   const useAverageDamage = getSetting(constants.SETTING.USE_AVERAGE_DAMAGE.KEY);
 
   // Additional chat message configuration
-  const rollMode = game.settings.get("core", "rollMode");
+  const messageMode = CONFIG.Dice.BasicRoll.getMessageMode();
   const speaker = ChatMessage.getSpeaker({ actor: activity.actor });
   speaker.alias = `${activity.actor.name} ${game.i18n.localize("CUSTOM_DND5E.mob")}`;
 
   // Get number of successes
   const attackBonus = calculateAttackBonus(activity);
-  const targetAc = messageConfig.data?.flags?.dnd5e?.targets[0]?.ac ?? 10;
+  const targets = dnd5e.dataModels.chatMessage.fields.TargetsField.getDescriptors();
+  const targetAc = game.user.targets.first()?.actor?.system.attributes?.ac?.value ?? 10;
   const advantageMode = getAdvantageMode(usageConfig.event);
   const outOf = mobTokens.length;
   const successes = calculateSuccesses(advantageMode, attackBonus, targetAc, outOf) ?? 0;
 
   if ( successes === 0 ) {
     const content = `The ${activity.actor.name} Mob missed its target.`;
-    ChatMessage.create({ content, rollMode, speaker });
+    const messageData = { content, speaker };
+    ChatMessage.applyMode(messageData, messageMode);
+    ChatMessage.create(messageData);
     return;
   }
 
@@ -147,16 +150,11 @@ async function rollMobDamage(mobTokens, activity, usageConfig, dialogConfig, mes
     create: true,
     data: {
       flavor: `${activity.item.name} - Mob ${activity.damageFlavor}`,
-      flags: {
-        dnd5e: {
-          ...activity.messageFlags,
-          messageType: "roll",
-          roll: { type: "damage" }
-        }
-      },
-      speaker
+      speaker,
+      system: { ...activity.messageSources, targets },
+      type: "damage"
     },
-    rollMode
+    rollMode: messageMode
   };
 
   // Evaluate and post the damage rolls to chat
