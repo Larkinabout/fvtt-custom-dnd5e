@@ -35,6 +35,15 @@ export const constants = {
 };
 export const configKey = "conditionEffects";
 
+/**
+ * Effects added by this module that change attack rolls made against the affected creature.
+ * @type {Record<string, string>}
+ */
+const ATTACKED_EFFECTS = {
+  advantage: "attackedWithAdvantage",
+  disadvantage: "attackedWithDisadvantage"
+};
+
 /* -------------------------------------------- */
 /*  FORM CLASSES                                */
 /* -------------------------------------------- */
@@ -138,6 +147,7 @@ class ConditionEffectsForm extends ConfigForm {
   async _prepareContext() {
     const context = await super._prepareContext();
     context.items = foundry.utils.mergeObject(getSettingDefault(), context.items ?? {}, { inplace: false });
+    this.setting = context.items;
     return context;
   }
 }
@@ -147,10 +157,12 @@ class ConditionEffectsForm extends ConfigForm {
 /* -------------------------------------------- */
 
 /**
- * Register settings.
+ * Register settings and hooks.
  */
 export function register() {
   registerSettings();
+
+  Hooks.on("dnd5e.preRollAttack", applyAttackedEffects);
 }
 
 /* -------------------------------------------- */
@@ -202,6 +214,32 @@ function registerSettings() {
 }
 
 /* -------------------------------------------- */
+/*  ATTACK ROLLS                                */
+/* -------------------------------------------- */
+
+/**
+ * Give an attack roll advantage or disadvantage when every target has a condition that grants it.
+ * @param {object} config
+ */
+function applyAttackedEffects(config) {
+  if ( !getSetting(constants.SETTING.ENABLE.KEY) ) return;
+
+  const targetUuid = config.customDnd5e?.targetUuid;
+  const targets = targetUuid
+    ? [fromUuidSync(targetUuid)]
+    : Array.from(game.user.targets, token => token.actor);
+  if ( !targets.length ) return;
+
+  for ( const [mode, effect] of Object.entries(ATTACKED_EFFECTS) ) {
+    if ( !targets.every(target => target?.hasConditionEffect(effect)) ) continue;
+    for ( const roll of config.rolls ?? [] ) {
+      roll.options ??= {};
+      roll.options[mode] = true;
+    }
+  }
+}
+
+/* -------------------------------------------- */
 /*  CONFIG                                      */
 /* -------------------------------------------- */
 
@@ -219,7 +257,8 @@ export function getSettingDefault(key = null) {
   });
 
   if ( key ) return make(key);
-  return Object.fromEntries(Object.keys(conditionEffects).map(k => [k, make(k)]));
+  const keys = new Set([...Object.keys(conditionEffects), ...Object.values(ATTACKED_EFFECTS)]);
+  return Object.fromEntries(Array.from(keys, k => [k, make(k)]));
 }
 
 /* -------------------------------------------- */

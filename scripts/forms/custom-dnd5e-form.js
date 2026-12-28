@@ -163,6 +163,7 @@ export class CustomDnd5eForm extends HandlebarsApplicationMixin(ApplicationV2) {
       unit: field.unit,
       tooltip: field.tooltip ? game.i18n.localize(field.tooltip) : undefined,
       placeholder: field.placeholder,
+      documentType: field.documentType,
       labelClass,
       customTemplate: field.template,
       inputName: `${key}.${field.name}`,

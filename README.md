@@ -404,8 +404,8 @@ Customise D&D 5e system configurations. For help and advice on modifying a confi
 - **Armor Proficiencies/Types**: Light, Medium, Heavy, Shields, etc.
 - **Bastions**: Facilities, sizes, build orders and subtypes.
 - **Calendar**: Custom campaign calendars with months, days and seasons.
-- **Conditions/Status Effects**: Blinded, Charmed, Dead, etc. Includes overlay options.
-- **Condition effects**: Choose which conditions trigger built-in mechanical effects.
+- **Conditions/Status Effects**: Blinded, Charmed, Dead, etc. Includes overlay options and linking Active Effects to a condition.
+- **Condition effects**: Choose which conditions trigger built-in mechanical effects. Includes advantage or disadvantage on attacks against a creature.
 - **Consumable Types**: Ammo, Food, Poison, etc.
 - **Creature Types**: Aberration, Beast, Celestial, etc.
 - **Currencies**: Copper, Silver, Gold, etc. Includes conversion and default currency configuration.

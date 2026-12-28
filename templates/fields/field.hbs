@@ -50,6 +50,13 @@
         {{> "modules/custom-dnd5e/templates/fields/checkbox-grid.hbs"}}
         {{else if (customDnd5eEq type "macroDrop")}}
         {{> "modules/custom-dnd5e/templates/fields/macro-drop.hbs"}}
+        {{else if (customDnd5eEq type "documentTags")}}
+        <document-tags
+            id="{{id}}"
+            name="{{inputName}}"
+            type="{{documentType}}"
+            value="{{value}}"
+            {{#if placeholder}}placeholder="{{localize placeholder}}"{{/if}}></document-tags>
         {{/if}}
     </div>
     {{#if hint}}

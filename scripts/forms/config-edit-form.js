@@ -11,12 +11,13 @@ import { CustomDnd5eForm } from "./custom-dnd5e-form.js";
  * @property {string} name Property path relative to the entry (e.g. "label", "reduction.rolls").
  *   The input name is always `${key}.${name}`.
  * @property {"text"|"number"|"checkbox"|"select"|"multiSelect"|"filePicker"|
- *   "colorPicker"|"textarea"|"checkboxGrid"|"macroDrop"} type
+ *   "colorPicker"|"textarea"|"checkboxGrid"|"macroDrop"|"documentTags"} type
  * @property {string} label Label i18n key or literal string.
  * @property {boolean} [localizeValue] Text only. Whether to localize the value.
  * @property {string} [hint] Hint i18n key.
  * @property {string} [tooltip] Tooltip i18n key applied to the label.
- * @property {string} [placeholder] Placeholder for text and number inputs.
+ * @property {string} [placeholder] Placeholder for text and number inputs or an i18n key.
+ * @property {string} [documentType] Type of document accepted (e.g. "ActiveEffect").
  * @property {string|number} [step] Number only. The step attribute ("any" allowed).
  * @property {number} [min] Number only. The min attribute.
  * @property {number} [max] Number only. The max attribute.

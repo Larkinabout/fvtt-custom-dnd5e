@@ -2,6 +2,8 @@ import {
   Logger,
   checkEmpty,
   executeMacro,
+  getFlag,
+  isPrimaryHandler,
   registerMenu as c5eRegisterMenu,
   getSetting,
   registerSetting,
@@ -37,6 +39,18 @@ export const constants = {
   UUID: "Compendium.custom-dnd5e.custom-dnd5e-journals.JournalEntry.B48iqFBddUikMMer.JournalEntryPage.DOx3PrYi19dFzcA1"
 };
 export const configKey = "conditionTypes";
+
+/**
+ * Flag set on effects applied by a condition.
+ * @type {string}
+ */
+const LINKED_EFFECT_FLAG = "linkedEffect";
+
+/**
+ * Updates linked effects one actor at a time.
+ * @type {Semaphore}
+ */
+const linkedEffectQueue = new foundry.utils.Semaphore(1);
 
 /* -------------------------------------------- */
 /*  FORM CLASSES                                */
@@ -112,7 +126,9 @@ class ConditionsEditForm extends ConfigEditForm {
       { name: "riders", type: "multiSelect", label: "CUSTOM_DND5E.riders", choices: "riders",
         hint: "CUSTOM_DND5E.form.conditions.riders.hint" },
       { name: "statuses", type: "multiSelect", label: "CUSTOM_DND5E.statuses", choices: "statuses",
-        hint: "CUSTOM_DND5E.form.conditions.statuses.hint" }
+        hint: "CUSTOM_DND5E.form.conditions.statuses.hint" },
+      { name: "effectUuids", type: "documentTags", documentType: "ActiveEffect", label: "CUSTOM_DND5E.effects",
+        placeholder: "CUSTOM_DND5E.dropHint.effect", hint: "CUSTOM_DND5E.form.conditions.effectUuids.hint" }
     ] },
     { legend: "CUSTOM_DND5E.macros", fields: [
       { name: "macroUuid", type: "macroDrop", label: "CUSTOM_DND5E.macroOnApply",
@@ -256,6 +272,11 @@ export function register() {
   Hooks.on("preCreateActiveEffect", applyOverlay);
   Hooks.on("createActiveEffect", executeConditionMacro);
   Hooks.on("deleteActiveEffect", executeConditionDisabledMacro);
+  Hooks.on("createActiveEffect", onConditionChange);
+  Hooks.on("updateActiveEffect", (effect, changes) => {
+    if ( "disabled" in changes ) onConditionChange(effect);
+  });
+  Hooks.on("deleteActiveEffect", onConditionChange);
 }
 
 /* -------------------------------------------- */
@@ -328,6 +349,65 @@ async function executeConditionDisabledMacro(effect, options, userId) {
     conditionName: game.i18n.localize(conditionConfig.name),
     effect
   });
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Queue an update of an actor's linked effects when an effect with a condition is added, toggled or removed.
+ * @param {ActiveEffect} effect
+ */
+function onConditionChange(effect) {
+  const actor = effect.parent;
+  if ( actor?.documentName !== "Actor" || !isPrimaryHandler(actor) ) return;
+  if ( !effect.statuses.size || getFlag(effect, LINKED_EFFECT_FLAG) ) return;
+  linkedEffectQueue.add(updateLinkedEffects, actor);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Add the effects linked to an actor's current conditions and remove those no longer needed.
+ * @param {Actor5e} actor
+ */
+async function updateLinkedEffects(actor) {
+  const conditions = getSetting(constants.SETTING.ENABLE.KEY) ? getSetting(constants.SETTING.CONFIG.KEY) : {};
+  const immunities = actor.system.traits?.ci?.value;
+
+  const required = new Set();
+  const linked = new Map();
+  for ( const effect of actor.effects ) {
+    const linkedUuid = getFlag(effect, LINKED_EFFECT_FLAG);
+    if ( linkedUuid ) {
+      linked.set(effect.id, linkedUuid);
+      continue;
+    }
+    if ( !effect.active ) continue;
+    for ( const statusId of effect.statuses ) {
+      if ( immunities?.has(statusId) ) continue;
+      for ( const uuid of conditions?.[statusId]?.effectUuids ?? [] ) required.add(uuid);
+    }
+  }
+
+  const removeIds = Array.from(linked.keys()).filter(id => !required.has(linked.get(id)));
+  if ( removeIds.length ) await actor.deleteEmbeddedDocuments("ActiveEffect", removeIds);
+
+  const existing = new Set(linked.values());
+  const effectsData = [];
+  for ( const uuid of required ) {
+    if ( existing.has(uuid) ) continue;
+    const effect = await fromUuid(uuid);
+    if ( !effect ) {
+      Logger.error(`Effect not found: ${uuid}`, true);
+      continue;
+    }
+    const data = effect.toObject();
+    delete data.folder;
+    delete data.start;
+    foundry.utils.setProperty(data, `flags.${MODULE.ID}.${LINKED_EFFECT_FLAG}`, uuid);
+    effectsData.push(data);
+  }
+  if ( effectsData.length ) await actor.createEmbeddedDocuments("ActiveEffect", effectsData);
 }
 
 /* -------------------------------------------- */

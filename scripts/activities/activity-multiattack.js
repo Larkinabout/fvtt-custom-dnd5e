@@ -905,7 +905,9 @@ async function rollAttack(activity, target, event) {
 
   if ( activity.type === "attack" ) {
     const ac = target.system.attributes?.ac?.value ?? null;
-    const attackRolls = await activity.rollAttack({ event, target: ac ?? undefined }, ...rollOptions) ?? [];
+    const attackRolls = await activity.rollAttack(
+      { event, target: ac ?? undefined, customDnd5e: { targetUuid: target.uuid } }, ...rollOptions
+    ) ?? [];
     const roll = attackRolls[0];
     if ( !roll ) return { rolls: [], damageRolls: [], multiplier: 1, result: null, isMiss: true };
 

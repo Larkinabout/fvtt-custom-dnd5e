@@ -20,6 +20,7 @@ export function register() {
 function registerHooks() {
   Hooks.on("renderTokenHUD", onRenderTokenHUD);
   Hooks.on("customDnd5e.conditionsConfigApplied", onConditionsConfigApplied);
+  Hooks.on("customDnd5e.setConditionEffectsConfig", onConditionsConfigApplied);
   Hooks.on("createActiveEffect", effect => onConditionLevelChange(effect, effect.system?.level ?? 1));
   Hooks.on("updateActiveEffect", (effect, changes) => {
     if ( foundry.utils.getProperty(changes, "system.level") === undefined ) return;
@@ -75,7 +76,7 @@ function registerPatches() {
 /* -------------------------------------------- */
 
 /**
- * Re-prepare actors with condition effects after the conditions config is applied.
+ * Re-prepare actors with condition effects after the conditions or condition effects config is applied.
  */
 function onConditionsConfigApplied() {
   const hasConditionEffects = actor => actor?.effects?.some(e => e.type === "condition");

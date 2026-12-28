@@ -68,6 +68,18 @@
       "flags": {}
     },
     {
+      "name": "custom-dnd5e-effects",
+      "label": "Custom D&D 5e Effects",
+      "path": "packs/custom-dnd5e-effects",
+      "type": "ActiveEffect",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e",
+      "flags": {}
+    },
+    {
       "name": "custom-dnd5e-items",
       "label": "Custom D&D 5e Items",
       "path": "packs/custom-dnd5e-items",
@@ -98,6 +110,7 @@
       "color": "#6e00b4",
       "packs": [
         "custom-dnd5e-journals",
+        "custom-dnd5e-effects",
         "custom-dnd5e-items",
         "custom-dnd5e-macros"
       ]
