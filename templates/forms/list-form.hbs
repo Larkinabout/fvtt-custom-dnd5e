@@ -8,6 +8,9 @@
                 {{customDnd5eChecked enableConfig}}></dnd5e-checkbox>
         </div>
     </div>
+    {{#each fields}}
+    {{> "modules/custom-dnd5e/templates/fields/field.hbs"}}
+    {{/each}}
     <hr>
     <div class="standard-form scrollable">
         <section>

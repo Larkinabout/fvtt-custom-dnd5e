@@ -288,7 +288,7 @@
       "image": {},
       "text": {
         "format": 1,
-        "content": "<p>Located in <strong>Settings</strong> &gt; <strong>Game Settings</strong> &gt; <strong>Custom D&amp;D 5e</strong> &gt; <strong>Configure Currency</strong></p><article class=\"custom-dnd5e-note\"><header><span class=\"fa-solid fa-note-sticky\">&#8203;</span><p>Note</p></header><p>New currencies cannot be created currently.</p></article><h2 class=\"custom-dnd5e-h2\">Modify a Currency</h2><ul><li><p>Hide a currency by unticking the checkbox.</p></li><li><p>Rename a currency by editing the Label.</p></li><li><p>Change the Conversion Rate.</p></li></ul>"
+        "content": "<p>Located in <strong>Settings</strong> &gt; <strong>Game Settings</strong> &gt; <strong>Custom D&amp;D 5e</strong> &gt; <strong>Configure Currency</strong></p><article class=\"custom-dnd5e-note\"><header><span class=\"fa-solid fa-note-sticky\">&#8203;</span><p>Note</p></header><p>New currencies cannot be created currently.</p></article><h2 class=\"custom-dnd5e-h2\">Modify a Currency</h2><ul><li><p>Hide a currency by unticking the checkbox.</p></li><li><p>Rename a currency by editing the Label.</p></li><li><p>Change the Conversion Rate.</p></li><li><p>Choose the Default Currency. If you hide the current one, you must select another.</p></li></ul>"
       },
       "video": {
         "controls": true,

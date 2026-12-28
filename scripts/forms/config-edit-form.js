@@ -351,6 +351,9 @@ export class ConfigEditForm extends CustomDnd5eForm {
       targetData = settingData[this.settingProperty];
     }
 
+    const visible = targetData[oldKey]?.visible;
+    if ( visible !== undefined ) processedFormData[oldKey].visible ??= visible;
+
     if ( !targetData[oldKey] || oldKey === newKey ) {
       // Add new item or update existing one
       targetData[newKey] = processedFormData[oldKey];

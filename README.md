@@ -408,7 +408,7 @@ Customise D&D 5e system configurations. For help and advice on modifying a confi
 - **Condition effects**: Choose which conditions trigger built-in mechanical effects.
 - **Consumable Types**: Ammo, Food, Poison, etc.
 - **Creature Types**: Aberration, Beast, Celestial, etc.
-- **Currencies**: Copper, Silver, Gold, etc. Includes conversion configuration.
+- **Currencies**: Copper, Silver, Gold, etc. Includes conversion and default currency configuration.
 - **Damage Types**: Acid, Bludgeoning, Fire, etc.
 - **Encumbrance**: Encumbrance labels, icons, thresholds, weight modifiers, speed multiplier, etc.
 - **Equipment Types**: Clothing, Ring, Rod, etc.
